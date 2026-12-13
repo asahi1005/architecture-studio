@@ -28,7 +28,7 @@ const server = http.createServer((req,res) => {
       const diagram = renderDiagram(model,root);
       html = route ? diagram : page(model.name,`<style>
       main{display:block}select{background:#252b34;color:white;padding:9px;border:1px solid #657084;border-radius:8px}main p{font-size:13px;color:#b2bfcc}.scroll{overflow:auto}.canvas{position:relative;width:870px}.canvas svg{position:absolute;inset:0;pointer-events:none}.zone,.vertex{position:absolute;box-sizing:border-box;border-radius:7px}.zone{border:1px solid var(--accent);background:color-mix(in srgb,var(--accent) 8%,#20242a);color:var(--accent);padding:14px}.vertex{height:40px;display:grid;place-items:center;font:14px system-ui;text-decoration:none;border:1px solid #8195b3;background:#263544;color:#edf4ff}.missing{color:#adb4c0;border-style:dashed;background:#272b31}.vertex.hot,.vertex:hover{outline:3px solid #689cff}.canvas line{stroke:#72849b;opacity:.38}.canvas line.hot{stroke:#5794ff;opacity:1;stroke-width:2.5}.canvas.focus line:not(.hot){opacity:.12}</style>
-      <main>${diagram}</main><script>
+      <div><label>匯出範圍 <select id="scope"><option value="plain">純架構圖</option><option value="node">指定節點依賴</option><option value="all">全部依賴</option></select></label> <label>格式 <select id="format"><option>png</option><option>jpg</option><option>pdf</option></select></label> <button id="export">匯出架構圖</button> <span id="export-notice" role="status"></span></div><main>${diagram}</main><script>
       const main=document.querySelector("main");let last=main.innerHTML,selected="";
       let direction="both";
       function focusNode(id){
@@ -49,7 +49,7 @@ const server = http.createServer((req,res) => {
       }
       main.onchange=e=>{if(e.target.id==="direction")direction=e.target.value;focusNode(main.querySelector("#pick").value)};
       main.onclick=e=>{const n=e.target.closest("[data-node]");if(n)focusNode(n.dataset.node)};
-      async function refresh(){try{const r=await fetch("nodes");if(r.ok){const s=await r.text();if(last!==s){main.innerHTML=s;last=s;focusNode(selected)}}}finally{setTimeout(refresh,1500)}}setTimeout(refresh,1500)</script>`);
+      async function refresh(){try{const r=await fetch("nodes");if(r.ok){const s=await r.text();if(last!==s){main.innerHTML=s;last=s;focusNode(selected)}}}finally{setTimeout(refresh,1500)}}setTimeout(refresh,1500)</script><script>${fs.readFileSync(path.join(__dirname,"media/export.js"),"utf8")}</script>`);
     } else if (route === 'code') {
       const m = model.modules.find(item => item.id === url.searchParams.get('id'));
       if (!m) return fail(404,'找不到模組');
@@ -68,4 +68,17 @@ const server = http.createServer((req,res) => {
     res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});res.end(html);
   } catch {fail(422,'無法讀取架構模型或檔案。');}
 });
-server.listen(0,'127.0.0.1',()=>console.log('http://127.0.0.1:'+server.address().port+prefix));
+server.listen(0,'127.0.0.1',async () => {
+  const url = 'http://127.0.0.1:'+server.address().port+prefix;
+  try {
+    const response = await fetch(url,{signal:AbortSignal.timeout(10000)});
+    if (!response.ok || !(await response.text()).includes('<section class="canvas"')) {
+      throw new Error('無法載入架構圖，請檢查 architecture.json');
+    }
+    console.log(url);
+  } catch (error) {
+    console.error(error.message);
+    process.exitCode = 1;
+    server.close();
+  }
+});

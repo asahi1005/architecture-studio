@@ -70,6 +70,7 @@
       "name": "Codex 右側架構圖",
       "files": [
         "panel.js",
+        "media/export.js",
         "lib/diagram.js",
         "lib/source-map.js"
       ],

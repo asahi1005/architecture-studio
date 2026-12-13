@@ -1,5 +1,9 @@
 # Architecture Studio
 
+## v1.1.4
+
+新增 PDF、JPG 與 PNG 匯出，可選純架構圖、指定節點的直接依賴或全部依賴。修正 Codex 桌面啟動流程，確認面板可連線後才開分頁，重試時沿用既有分頁。
+
 ## v1.1.3
 
 Set the project's display title with top-level `name`. Modules sharing a `group` string appear in one named region. Set optional per-file progress using a module's `fileStatus`, e.g. `{"src/worker.c":"in-progress"}`. Supported values are `planned`, `in-progress`, `blocked` and `completed`. The presence symbol is checked independently against disk.
@@ -61,7 +65,7 @@ To create an installable VSIX, run:
 
 ```powershell
 npx @vscode/vsce package
-code --install-extension .\architecture-studio-1.1.3.vsix
+code --install-extension .\architecture-studio-1.1.4.vsix
 ```
 
 Packaging downloads `@vscode/vsce`; it is intentionally not a project dependency. Running from source and tests do not require installation.
@@ -132,3 +136,7 @@ The tests use Node's built-in test runner and cover schema validation, automatic
 - GitHub interaction uses the local Git CLI and configured `origin`; there is no GitHub OAuth, repository creation, branch picker, pull request creation, or remote file browser.
 - New text files up to 512 KiB show their contents. Larger files and binary files show a content hash.
 - The first workspace folder is used in multi-root workspaces.
+
+### 匯出架構圖
+
+在 Codex 互動面板選擇匯出範圍與 PNG、JPG 或 PDF，再按「匯出架構圖」。純架構圖保留分區、檔案與狀態；指定節點模式請先在「選擇要分析的檔案」選取檔案，依目前方向匯出一層相鄰檔案與連線；全部依賴會包含所有分區與檔案依賴。PDF 使用單頁點陣圖。
