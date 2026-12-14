@@ -1,31 +1,42 @@
 ---
 name: arch-studio
-description: Open the current project's interactive architecture diagram in the Codex right panel, or plan modules and dependencies in architecture.json for architecture-first development.
+description: Design, inspect, and track a project's file-backed interactive architecture diagram. Use for architecture-first coding, file-existence progress, module dependencies, or safe Git review across Codex, Claude Code, Gemini CLI, and Grok Build.
 ---
 
 # Architecture Studio
 
-When invoked as `$arch-studio` alone, open the current project's diagram immediately. Resolve panel.js relative to this SKILL.md and pass the target project's directory as its argument. If the model is missing, inspect the project and prepare its architecture.json first.
+This is a portable Agent Skill. The architecture model, viewer, and Git rules are the same on supported coding agents. Do not assume Codex-only tools or UI are present.
 
-For Codex Desktop, reuse a known running panel URL only for the same project. Otherwise launch the bundled panel.js with Node on the desktop host (request host execution when the shell is network-isolated), passing the absolute project directory. Keep the process running. Before opening any tab, perform a bounded HTTP GET of the exact printed URL from the desktop host, check HTTP 200 and the architecture canvas in the HTML. A check inside an isolated launcher does not verify desktop reachability. If the probe fails, diagnose or restart the server and repeat the probe without opening a tab. After success use open_in_codex once with the browser target and right placement. A queued result already requested the tab: inspect or select that existing tab by URL; never create another just to verify. For a retry after navigation, navigate the existing tab to the verified replacement URL. Module links request a separate browser tab with a read-only source view. If the user asks for an editable source tab, open the corresponding workspace file with open_in_codex using the file target.
+## Open the current project's diagram
 
-Design the architecture before writing implementation code. Keep the architecture useful as an implementation map rather than treating it as generated documentation.
+When invoked alone, open the diagram of the **current target project**, not the installed skill's own repository (unless that repository is the target). Resolve the directory containing this SKILL.md as `SKILL_ROOT`, and the user's target project as an absolute `PROJECT_ROOT`. Keep the two paths distinct.
 
-When preparing the diagram, inspect the declared source files and fill missing module descriptions and fileNotes in architecture.json. Key each file note by its exact declared path. Write one short sentence in the user's language describing its concrete responsibility. Preserve user annotations. For missing files, identify planned behavior only when the model documents it. Generate notes during preparation so hovering can display them locally.
+1. Check that Node.js 20+ is available, and that `SKILL_ROOT/panel.js` exists. If a model is missing, inspect `PROJECT_ROOT` and prepare `PROJECT_ROOT/architecture.json` first, preserving existing code and intended missing modules.
+2. Start the bundled local viewer in a persistent host terminal, using argument arrays where possible:
+   `node "<SKILL_ROOT>/panel.js" "<PROJECT_ROOT>"`
+   The server binds to 127.0.0.1 with a random port and prints a project-scoped URL. Do not replace this with a static diagram.
+3. From the **same host network context as the browser**, GET the exact URL, verify HTTP 200 and a page containing `<section class="canvas"`. A network-isolated agent shell's successful probe does not prove the desktop browser can reach the server. If the host is remote, arrange an explicitly authorized port forward first; do not expose the server on a public interface.
+4. Reuse an existing verified panel for the **same** project when possible. Open the URL using the current agent's available browser/open-page capability. For Codex Desktop only, if `open_in_codex` is available, prefer the browser target with right placement. For Claude Code, Gemini CLI, and Grok Build, use their available browser integration or give the exact verified local URL to the user. Do not claim a native right panel exists if the client cannot display it.
+5. If no browser or host execution capability is available, report the limitation and the precise launch command. Never claim the diagram opened when it did not.
+6. Node links open a read-only file preview in a separate browser tab. If the user requests editing a file, use the agent's normal workspace-file opening/editing capability.
+
+For agent-specific installation, invocation, and UI behavior, see `docs/platforms.md` alongside this SKILL.md.
 
 ## Architecture-first workflow
 
 1. Inspect the existing workspace and preserve its files, conventions, and Git history. Never initialize over or replace an existing project without explicit permission.
-2. Create or update `architecture.json` before implementation. Give each independently understandable area a stable module ID, its real workspace-relative files, and its direct module dependencies.
-3. Check that every `dependsOn` value names an existing module and that no listed file escapes the workspace.
-4. Implement in dependency order when practical. Keep the module's `files` list synchronized when files are added, renamed, or removed.
-5. Let `statusMode: "auto"` derive progress from files: no declared files present is `planned`, some present is `in-progress`, and all present is `completed`. Use `statusMode: "manual"` only when file existence cannot represent readiness. Use `blocked` to communicate an actual blocker.
-6. Run the project's relevant checks and update the architecture if the implementation changed its boundaries.
+2. Create or update `architecture.json` **before** implementing planned files. Give each independently understandable area a stable module ID, workspace-relative file paths, a description, and direct dependencies.
+3. Validate that each `dependsOn` points to an existing module and that no declared file escapes the workspace.
+4. Preserve planned nodes even when the referenced files do not exist. The complete graph describes the planned system; presence indicators describe the local workspace.
+5. For missing module `description` or path-keyed `fileNotes`, inspect the source and provide a concise responsibility statement in the user's language. Preserve user-written notes; describe planned behavior of missing files only when documented by the model.
+6. Implement in dependency order when practical, updating file paths on additions, renames, and deletions.
+7. `statusMode: "auto"` derives module progress from file existence only: none = `planned`, some = `in-progress`, all = `completed`. `statusMode: "manual"` preserves a declared status. Use `blocked` only for an actual blocker. A present file does not prove it is functionally complete; optional per-file `fileStatus` is independent.
+8. Run project checks where possible. Do not silently reclassify a module as functionally tested solely because its files exist.
 
 ## Git publication boundary
 
-Git development state and remote synchronization are separate. The Architecture Studio preview may inspect Git state, diffs, dependencies, selected files, the current repository and branch, pending commits, and possible secrets without permission.
+Development state and remote synchronization are separate. Read-only review may inspect Git status, diffs, dependencies, selected files, branch and remote, pending commits, and possible secrets.
 
-Do not commit or push automatically. The user chooses all modules, completed modules, or explicit modules; reviews the exact preview and commit message; and confirms the commit in the native confirmation dialog. A requested push requires a second native confirmation. Stop if the sensitive-information scan reports a finding, the workspace is not the repository root, or the target remote/branch is unexpected.
+Never commit or push automatically. The user chooses all changes, completed modules, or explicit modules; reviews the exact diff, scope, and commit message; and explicitly confirms commit. Pushing requires a **separate** explicit confirmation. If the current agent has no trusted native confirmation dialog, obtain explicit approval in conversation for each operation. Stop if sensitive content is detected, the workspace is not the repository root, or the expected remote/branch differs.
 
-Never rewrite history, force-push, switch branches, create a remote, or overwrite unrelated files as part of this workflow unless the user separately requests that operation.
+Never force-push, rewrite history, change branches or remotes, or overwrite unrelated files without separate authorization.
