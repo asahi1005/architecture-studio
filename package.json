@@ -2,13 +2,22 @@
   "name": "architecture-studio",
   "displayName": "Architecture Studio",
   "description": "Interactive, file-backed architecture map for architecture-first development.",
-  "version": "1.1.4",
+  "version": "1.2.0",
   "publisher": "local",
   "license": "MIT",
-  "engines": { "vscode": "^1.92.0" },
-  "categories": ["Visualization", "Other"],
+  "engines": {
+    "vscode": "^1.92.0"
+  },
+  "categories": [
+    "Visualization",
+    "Other"
+  ],
   "main": "./extension.js",
-  "capabilities": { "untrustedWorkspaces": { "supported": false } },
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": false
+    }
+  },
   "activationEvents": [
     "onView:architectureStudio.diagram",
     "onCommand:architectureStudio.createArchitecture",
@@ -38,8 +47,14 @@
       ]
     },
     "commands": [
-      { "command": "architectureStudio.createArchitecture", "title": "Architecture Studio: Create architecture.json" },
-      { "command": "architectureStudio.refresh", "title": "Architecture Studio: Refresh" }
+      {
+        "command": "architectureStudio.createArchitecture",
+        "title": "Architecture Studio: Create architecture.json"
+      },
+      {
+        "command": "architectureStudio.refresh",
+        "title": "Architecture Studio: Refresh"
+      }
     ],
     "configuration": {
       "title": "Architecture Studio",
