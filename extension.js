@@ -47,6 +47,7 @@ class ArchitectureViewProvider {
 
   reload() {
     this.error = undefined;
+    this.model = undefined;
     if (!this.workspaceRoot) { this.error = 'Open a workspace folder to use Architecture Studio.'; return; }
     let file;
     try { file = this.architecturePath(); } catch (error) { this.error = error.message; return; }
@@ -88,7 +89,7 @@ class ArchitectureViewProvider {
   async openModule(moduleId) {
     const module = this.model?.modules.find(item => item.id === moduleId);
     if (!module) return;
-    const existing = module.files.find(file => fs.existsSync(path.resolve(this.workspaceRoot, file)));
+    const existing = module.files.find(file => { try { return fs.statSync(workspaceFile(this.workspaceRoot,file)).isFile(); } catch { return false; } });
     if (!existing) {
       const create = await vscode.window.showInformationMessage(`${module.name} has no files yet. Open architecture.json?`, 'Open architecture.json');
       if (create) await vscode.window.showTextDocument(vscode.Uri.file(this.architecturePath()));
