@@ -1,12 +1,16 @@
 # Architecture Studio
 
+## v1.2.1 — Security & Stability Update
+
+Expanded heuristic credential detection; blocks oversized, binary and unreadable files in the commit guard. Validates architecture structure and workspace paths, counts only real files, fixes group overlap and uses stable file node IDs. Updated installation URLs and regression coverage. The scanner is not a guarantee of secret-free commits.
+
 ## v1.2.0 — Cross-platform Agent Skills
 
 Architecture Studio uses **one portable Agent Skill** (`SKILL.md`) and the same local Node.js architecture viewer for **Codex, Claude Code, Gemini CLI, and Grok Build**. The skill no longer requires Codex-specific UI APIs; when available Codex Desktop can still use the right panel, while other clients open the verified local viewer URL in their browser. Supported environments require Node.js and access to the target project. This is not support for ordinary consumer chat websites.
 
 Full installation, invocation, and validation instructions: [docs/platforms.md](docs/platforms.md).
 
-**GitHub repository rename:** The product is named **Architecture Studio** and the requested future repository slug is `architecture-studio`. The repository owner must rename `codex-architecture-studio` in GitHub **Settings → General → Repository name**; a source-code commit does not rename the remote repository. Until that is done, use the existing clone URL below.
+**Repository:** `asahi1005/architecture-studio`.
 
 ## v1.1.4
 
@@ -27,7 +31,7 @@ Hover over a group to see its module descriptions, or hover over a file to see i
 Install this repository in your Codex skills directory under the folder name `arch-studio`. For a fresh installation on Windows with Git and access to this repository, run:
 
 ```powershell
-git clone https://github.com/asahi1005/codex-architecture-studio.git "$env:USERPROFILE/.codex/skills/arch-studio"
+git clone https://github.com/asahi1005/architecture-studio.git "$env:USERPROFILE/.codex/skills/arch-studio"
 ```
 
 Open a new Codex chat in the project you want to explore and enter `$arch-studio`. Codex Desktop may show the verified local viewer in the right panel. For Claude Code, Gemini CLI, and Grok Build installation and fallback behavior, see [docs/platforms.md](docs/platforms.md).
@@ -73,7 +77,7 @@ To create an installable VSIX, run:
 
 ```powershell
 npx @vscode/vsce package
-code --install-extension .\architecture-studio-1.2.0.vsix
+code --install-extension .\architecture-studio-1.2.1.vsix
 ```
 
 Packaging downloads `@vscode/vsce`; it is intentionally not a project dependency. Running from source and tests do not require installation.
