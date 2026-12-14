@@ -15,7 +15,7 @@ test('portable Agent Skill has standard metadata and bundled viewer', () => {
   assert.match(skill, /Claude Code/);
   assert.match(skill, /Gemini CLI/);
   assert.match(skill, /Grok Build/);
-  assert.match(skill, /Do not claim the diagram opened when it did not/);
+  assert.match(skill, /(?:Do not|Never) claim the diagram opened when it did not/);
   for (const file of ['panel.js', 'lib/diagram.js', 'lib/architecture-store.js', 'media/export.js', 'docs/platforms.md']) {
     assert.equal(fs.existsSync(path.join(root, file)), true, file);
   }
@@ -27,5 +27,5 @@ test('platform guide distinguishes local viewer from editor Git controls', () =>
     assert.ok(guide.includes(pathName), pathName);
   }
   assert.match(guide, /standalone `panel\.js` viewer does \*\*not\*\* expose those actions/);
-  assert.match(guide, /Settings → General → Repository name|repository is renamed/);
+  assert.match(guide, /architecture-studio\.git/);
 });
