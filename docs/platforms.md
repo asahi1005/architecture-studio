@@ -9,13 +9,13 @@ Architecture Studio shares **one** `SKILL.md`, `architecture.json` schema, Node.
 - A local browser reachable from the same host, or an explicitly approved port-forward when using a remote agent.
 - Git is needed for Git-related features; the diagram itself does not require authentication to GitHub.
 
-Current GitHub clone URL (valid before the repository is renamed):
+Current GitHub clone URL:
 
 ```text
-https://github.com/asahi1005/codex-architecture-studio.git
+https://github.com/asahi1005/architecture-studio.git
 ```
 
-When the owner renames the GitHub repository to `architecture-studio`, use `https://github.com/asahi1005/architecture-studio.git` for new installations. GitHub redirects old clone/fetch/push URLs, but existing local `origin` URLs should still be updated.
+Existing clones using the old URL should update their origin.
 
 ## Install as a personal skill (Unix/macOS)
 
@@ -25,7 +25,7 @@ Each command installs the **whole repository**, not only SKILL.md: the Node.js v
 
 ```sh
 mkdir -p ~/.codex/skills
-git clone https://github.com/asahi1005/codex-architecture-studio.git ~/.codex/skills/arch-studio
+git clone https://github.com/asahi1005/architecture-studio.git ~/.codex/skills/arch-studio
 ```
 
 Use `$arch-studio` in a new Codex project session. Codex Desktop may open its own browser/right panel **only when that UI integration is available**; otherwise the local viewer URL is the fallback.
@@ -34,7 +34,7 @@ Use `$arch-studio` in a new Codex project session. Codex Desktop may open its ow
 
 ```sh
 mkdir -p ~/.claude/skills
-git clone https://github.com/asahi1005/codex-architecture-studio.git ~/.claude/skills/arch-studio
+git clone https://github.com/asahi1005/architecture-studio.git ~/.claude/skills/arch-studio
 ```
 
 Use `/arch-studio` in Claude Code. The viewer is a local web page, **not** a Claude-native sidebar. For a shared skill scoped to one project, install the full directory under that project's `.claude/skills/arch-studio/`.
@@ -43,7 +43,7 @@ Use `/arch-studio` in Claude Code. The viewer is a local web page, **not** a Cla
 
 ```sh
 mkdir -p ~/.gemini/skills
-git clone https://github.com/asahi1005/codex-architecture-studio.git ~/.gemini/skills/arch-studio
+git clone https://github.com/asahi1005/architecture-studio.git ~/.gemini/skills/arch-studio
 ```
 
 Use `/skills list` to confirm discovery, then ask Gemini to use `arch-studio` for the project (or use the skill activation mechanism supported by that Gemini CLI version). Restart/reload the CLI session after installation if needed. The viewer remains a local web page, not a Gemini-native sidebar.
@@ -52,7 +52,7 @@ Use `/skills list` to confirm discovery, then ask Gemini to use `arch-studio` fo
 
 ```sh
 mkdir -p ~/.grok/skills
-git clone https://github.com/asahi1005/codex-architecture-studio.git ~/.grok/skills/arch-studio
+git clone https://github.com/asahi1005/architecture-studio.git ~/.grok/skills/arch-studio
 ```
 
 Use Grok Build's skill invocation / discovery to load `arch-studio`. Some Grok Build surfaces document `.cursor/skills/` rather than `.grok/skills/`; choose the skill root supported by your specific Grok Build client. Grok's consumer chat website is **not** the deployment target. Like the other CLI agents, Grok must have permission to execute Node and access the target project to start the viewer.
@@ -62,7 +62,7 @@ Use Grok Build's skill invocation / discovery to load `arch-studio`. Some Grok B
 Replace the target skill directory to install for the relevant client:
 
 ```powershell
-git clone https://github.com/asahi1005/codex-architecture-studio.git "$env:USERPROFILE\.codex\skills\arch-studio"
+git clone https://github.com/asahi1005/architecture-studio.git "$env:USERPROFILE\.codex\skills\arch-studio"
 # Claude: "$env:USERPROFILE\.claude\skills\arch-studio"
 # Gemini: "$env:USERPROFILE\.gemini\skills\arch-studio"
 # Grok Build: "$env:USERPROFILE\.grok\skills\arch-studio"
