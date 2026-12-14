@@ -66,14 +66,14 @@ const server = http.createServer((req,res) => {
       html = page(file,links+'<p>'+escape(m.name)+'</p><pre><code>'+escape(code)+'</code></pre>');
     } else return fail(404,'找不到頁面');
     res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});res.end(html);
-  } catch {fail(422,'無法讀取架構模型或檔案。');}
+  } catch (error) {fail(422,error.message.startsWith('Invalid architecture.json:') ? error.message : '無法讀取架構模型或檔案。');}
 });
 server.listen(0,'127.0.0.1',async () => {
   const url = 'http://127.0.0.1:'+server.address().port+prefix;
   try {
     const response = await fetch(url,{signal:AbortSignal.timeout(10000)});
     if (!response.ok || !(await response.text()).includes('<section class="canvas"')) {
-      throw new Error('無法載入架構圖，請檢查 architecture.json');
+      throw new Error(response.ok ? '無法載入架構圖，請檢查 architecture.json' : await response.text());
     }
     console.log(url);
   } catch (error) {
